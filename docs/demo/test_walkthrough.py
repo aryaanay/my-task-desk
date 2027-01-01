@@ -29,9 +29,9 @@ class Mock:
         seen("ses_mock" + task.id)
         return engine.Result(ANSWERS[task.prompt], "msg_mock", "mock")
 
-def commands():
+def commands(fence="powershell"):
     text = (HERE / "walkthrough.md").read_text(encoding="utf8")
-    blocks = re.findall(r"^```powershell\n(.*?)^```", text, re.M | re.S)
+    blocks = re.findall(rf"^```{fence}\n(.*?)^```", text, re.M | re.S)
     return [line.split("dispatch.py ", 1)[1] for block in blocks
             for line in block.splitlines() if line.startswith("python -B dispatch.py ")]
 
@@ -79,6 +79,35 @@ class Walkthrough(unittest.TestCase):
                     q.db.close()
         self.assertLessEqual({"doctor", "demo", "add", "run", "list", "show", "open"}, verbs)
         self.assertEqual(verdicts, VERDICTS)
+
+    def test_without_the_model(self):
+        # The fallback steps must never produce an answer or lose a task.
+        ran = commands("text")
+        self.assertEqual([line.split()[0] for line in ran],
+                         ["doctor", "demo", "list", "run", "list", "cancel", "show"])
+        missing = FileNotFoundError("Missing runtime")
+        with tempfile.TemporaryDirectory() as tmp:
+            q = engine.Queue(Path(tmp))
+            self.addCleanup(q.db.close)
+            with patch.object(engine, "Queue", return_value=q), patch.object(native, "fence"), \
+                 patch.object(native, "check", side_effect=missing):
+                for line in ran:
+                    for task in q.tasks():
+                        if task.prompt == engine.WRITE:
+                            line = line.replace("WRITING_ID", task.id)
+                    out = io.StringIO()
+                    with patch.object(sys, "argv", ["dispatch.py", *shlex.split(line)]), \
+                         contextlib.redirect_stdout(out):
+                        if line in ("doctor", "run"):
+                            with self.assertRaises(FileNotFoundError):
+                                dispatch.main()
+                        else:
+                            self.assertIn(dispatch.main(), (None, 0), line)
+                    if line == "run":
+                        self.assertEqual({t.status for t in q.tasks()}, {"queued"})
+            self.assertEqual([(t.status, t.answer) for t in q.tasks()],
+                             [("queued", ""), ("cancelled", "")])
+            q.db.close()
 
     def test_pins_are_documented(self):
         text = (HERE / "prerequisites.md").read_text(encoding="utf8")

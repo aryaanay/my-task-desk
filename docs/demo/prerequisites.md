@@ -29,8 +29,9 @@ and extract it, or run `git clone -b dev https://github.com/aryaanay/centerstage
 - Take `opencode-windows-x64.zip`, not the `-baseline` zip. The baseline build has
   a different hash and is refused.
 - Extract the whole Ollama zip, so that `lib\ollama` sits beside `ollama.exe`.
-  `doctor` checks only `ollama.exe`. If `lib` is missing, `doctor` still passes and
-  each task fails after a minute or more with `Native failure (exit 1)`.
+  `doctor` names `llama-server.exe` if it is missing. It does not check the other
+  files in `lib`. If `doctor` passes but tasks fail after a minute or more with
+  `Native failure (exit 1)`, extract the whole zip again.
 - If Ollama is already installed, stop and check its version first. Do not extract
   over it. A later Ollama release will not match the pin.
 - Leave `OLLAMA_MODELS` unset. CenterStage reads the model from the default folder.
@@ -58,6 +59,7 @@ Continue with the [judge walkthrough](walkthrough.md).
 | Fresh model pull with Ollama 0.40.26 (Linux build) matches the manifest pin | Yes |
 | 13 existing unit tests from a clean copy of `dev` at beb2e42 | Pass on Linux with stand-ins for `msvcrt` and the listener check |
 | Queue, dispatch, verification and session export with the same three versions | Works on Linux with stand-ins for the Windows-only calls |
+| Walkthrough test and `doctor` on the original Windows machine | Pass, reported by Codex in issue 1 and PR 5 |
 | Any step on a clean Windows machine | **Not done** |
 | `OllamaSetup.exe` instead of the zip, or the publishers' code signatures | **Not checked** |
 
@@ -66,13 +68,7 @@ nothing about the Windows launcher, process controls or isolation.
 
 ## Before a packaged download
 
-- Run this page from start to finish on clean Windows and record the result.
-- Name Ollama 0.40.26 in the README. It currently links to the latest version, which
-  will stop matching the pin.
-- Make `doctor` check for `lib\ollama\llama-server.exe` and report a missing file by
-  name.
-- Widen the math check in `engine.verify`. In a Linux rehearsal, the second math prompt gave
-  42 in all 10 runs and passed in 2. A judge will probably see correct answers flagged.
+- Complete part 1 of the [release checklist](https://github.com/aryaanay/centerstage/blob/dev/docs/demo/release-checklist.md) on clean Windows.
 - Decide what to bundle. OpenCode and Ollama carry MIT licenses and the
   model ships with Apache 2.0. The Ollama zip also contains separate notices, including
   llama.cpp and its vendored code. Ship the notices with anything redistributed.

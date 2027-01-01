@@ -78,3 +78,25 @@ does the same, then opens the session in OpenCode. Use that view for reading onl
 - `needs_attention` or `failed`: run `show` on it. The last event gives the reason.
 - `Waiting for 2048 MiB free`: close other programs and run again.
 - Nothing is retried automatically.
+
+## Try it without the model
+
+This shows the queue and its history on a PC with no OpenCode, Ollama or model. It
+cannot show an answer, a verdict or a reopened session. Do not present it as a
+model run.
+
+Use a fresh copy and replace `WRITING_ID` with the second ID:
+
+```text
+python -B dispatch.py doctor
+python -B dispatch.py demo
+python -B dispatch.py list
+python -B dispatch.py run
+python -B dispatch.py list
+python -B dispatch.py cancel WRITING_ID
+python -B dispatch.py show WRITING_ID
+```
+
+`doctor` and `run` stop with an error that names a missing file. The second `list` shows both
+tasks still `queued`, so nothing was lost or made up. `show` prints the saved
+history of the cancelled task.

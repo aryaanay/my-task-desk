@@ -41,6 +41,7 @@ Use it for planning, not as footage or a measured success rate.
 - Hide notifications, the user name in the prompt, and other windows. Run
   `function prompt { "PS> " }` in PowerShell to shorten the prompt.
 - Check that text is readable at 1080p.
+- Work through the [checklist](release-checklist.md).
 - Record the commit SHA, the time cuts and the number of takes.
 
 ## Credits for the description
