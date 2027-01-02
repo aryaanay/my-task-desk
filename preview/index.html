@@ -113,18 +113,54 @@ form textarea { min-height: 64px; resize: vertical; }
 }
 @media (prefers-reduced-motion: reduce) { .icon.running { animation: none; } }
 @media (forced-colors: active) { .row[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+:root{color-scheme:dark;--text:#f1f4f9;--muted:#b0baca;--accent:#a7caff;--on-accent:#102036;--line:#daeaff24;--hover:#deebff12;--pane:#181c25;--focus:#a6d2ff;--mark:#345275;--good:#86e1bb;--warn:#ffce92;--inset:#222936}
+body{background:#0c1018;grid-template-rows:58px minmax(0,1fr);padding:0 14px 14px;gap:0 10px;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI Variable", "Segoe UI",sans-serif}
+#light{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 4% 85%,#254674,transparent 52%),radial-gradient(ellipse at 90% 5%,#383457,transparent 50%)}
+header{background:none;backdrop-filter:none;border:0;padding:0 9px;gap:10px}
+header h1{letter-spacing:-.4px;font-size:16px}
+.sim{margin-left:16px;border:0;border-left:1px solid var(--line);border-radius:0;padding-left:20px;color:#efc795;font-size:12px}
+.slots,.sim-note{font-size:12px}
+nav,main{border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px #fff1,0 6px 18px #0002}
+nav{padding:20px 10px;background:linear-gradient(130deg,#cadfff12,transparent 48%),#0f162280;backdrop-filter:blur(24px) saturate(130%)}
+nav h2{font-size:16px;color:var(--text);padding:0 10px 16px;letter-spacing:-.3px}
+#search{width:100%;background:#080e184d;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:inherit;padding:8px 12px;margin-bottom:16px}
+#search::placeholder{color:var(--muted)}
+.row{border-radius:10px;padding:11px 12px;cursor:pointer;margin:2px 0;row-gap:3px}
+.row[aria-current]{color:white;background:linear-gradient(115deg,#cbe5ff26,#c8dbff12);box-shadow:inset 0 0 0 1px #cee7ff25,inset 0 1px #ffffff24}
+.row[aria-current]:focus-visible{outline-color:var(--focus)}
+.row .sub,.row[aria-current] .sub{font-size:12px;color:var(--muted)}
+.running{color:#95c5ff}
+main{background:#10131bed;backdrop-filter:blur(32px)}
+article{margin:auto;max-width:810px;padding:clamp(30px,8vh,84px) clamp(21px,5vw,64px)}
+article h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;font-weight:550}
+.facts{padding:18px 0;border-bottom:1px solid var(--line);margin:0;font-size:13px}
+article h3{font-size:13px;color:var(--muted);font-weight:500;margin:30px 0 12px}
+.answer{font-size:19px;letter-spacing:-.22px}
+.button{cursor:pointer;border:1px solid #ffffff26;background:linear-gradient(#ffffff12,#ffffff06);box-shadow:inset 0 1px #fff1;padding:8px 14px;border-radius:9px;font-size:13px}
+#ask{margin-top:24px;color:#c6dfff}
+.groups{display:grid;grid-template-columns:repeat(7,10px);gap:7px 10px;width:max-content;margin:24px 0}
+.groups i{width:10px;height:10px;border-radius:3px;background:#aacbff;box-shadow:inset 0 1px #fff6}
+.groups i:nth-child(14n+1),.groups i:nth-child(14n+2),.groups i:nth-child(14n+3),.groups i:nth-child(14n+4),.groups i:nth-child(14n+5),.groups i:nth-child(14n+6),.groups i:nth-child(14n+7){background:#8ee0ce}
+@media(min-width:681px){body{grid-template-columns:clamp(253px,24vw,315px) minmax(0,1fr)}}
+@media(max-width:680px){body{padding:0 8px 8px;grid-template-columns:minmax(0,1fr)}.sim-note,.slots{display:none}.sim{margin-left:auto}article{padding:22px}}
+@media(prefers-reduced-transparency:reduce){nav,main{background:#151b25}#light{display:none}}
 </style>
 </head>
 <body>
+<svg id="light" aria-hidden="true" viewBox="0 0 1440 920" preserveAspectRatio="none">
+<defs><linearGradient id="silk" x2=".85" y2="1"><stop stop-color="#81bfff" stop-opacity="0"/><stop offset=".52" stop-color="#77bfff" stop-opacity=".45"/><stop offset="1" stop-color="#a99be7" stop-opacity=".04"/></linearGradient></defs>
+<path fill="url(#silk)" d="M-30 480 C320 460 180 1000 900 640 L900 950 H-30Z"/>
+<path fill="url(#silk)" d="M-30 890 Q300 560 470 830 L470 960 H-30Z"/></svg>
 <header>
-  <h1>CenterStage</h1>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c8e2ff" stroke-width="2" aria-hidden="true"><path d="M7 3H3v5m14-5h4v5M3 16v5h4m10 0h4v-5"/><circle cx="12" cy="12" r="4" fill="#badbff" stroke="none"/></svg><h1>CenterStage</h1>
   <span class="sim">Simulation</span>
   <span class="sim-note">Sample data. Nothing runs or is saved.</span>
   <span class="slots" id="slots"></span>
 </header>
 <nav aria-labelledby="project">
   <h2 id="project">Tasks</h2>
-  <ul id="list"></ul>
+  <input type="search" id="search" aria-label="Search tasks" placeholder="Search tasks"><p hidden id="none">No matching tasks</p><ul id="list"></ul>
 </nav>
 <main>
   <article id="detail"><noscript>This preview needs JavaScript.</noscript></article>
@@ -195,6 +231,13 @@ function summary(task) {
   return task.status === "finished" ? status + ", " + CHECK[task.verification][0].toLowerCase() : status;
 }
 
+const searchBox = document.getElementById("search");
+function filterTasks(){
+  const query = searchBox.value.trim().toLowerCase();
+  for(const item of list.children) item.hidden = !item.textContent.toLowerCase().includes(query);
+  document.getElementById("none").hidden = !!list.querySelector("li:not([hidden])");
+}
+searchBox.addEventListener("input",filterTasks);
 function renderList() {
   document.getElementById("project").textContent = data.project;
   const running = tasks.filter(task => task.status === "running").length;
@@ -258,6 +301,7 @@ function form(task) {
     const prompt = question.value.trim();
     error.hidden = Boolean(prompt);
     if (!prompt) return question.focus();
+    searchBox.value = "";
     tasks.push({ id: "side-" + tasks.length, parent: task.id, quote: passage, prompt,
       status: "queued", verification: "unchecked" });
     passage = null;
@@ -293,9 +337,16 @@ function renderDetail() {
     return;
   }
   detail.append(answerNode(task));
+  if(task.verification==="answer-42"){
+    const groups=el("div",{className:"groups"});
+    groups.setAttribute("role","img");
+    groups.setAttribute("aria-label","Six rows of seven squares, 42 in total");
+    for(let i=0;i<42;i++) groups.append(el("i"));
+    detail.append(groups);
+  }
   if (passage) detail.append(form(task));
   else {
-    const ask = el("button", { className: "button", type: "button", id: "ask", textContent: "Ask about this answer" });
+    const ask = el("button", { className: "button", type: "button", id: "ask", textContent: "Start a Sidequest" });
     ask.addEventListener("mousedown", event => event.preventDefault());
     ask.addEventListener("click", () => {
       passage = selected() || task.answer;
@@ -311,7 +362,7 @@ function renderDetail() {
       el("p", { className: "note", textContent: "Queued in the simulation" }))));
 }
 
-function render() { renderList(); renderDetail(); }
+function render() { renderList(); filterTasks(); renderDetail(); }
 function open(id, focus = true) {
   current = id;
   passage = null;
@@ -328,7 +379,7 @@ function leave() {
 }
 
 list.addEventListener("keydown", event => {
-  const rows = [...list.querySelectorAll(".row")];
+  const rows = [...list.querySelectorAll("li:not([hidden]) .row")];
   const at = rows.indexOf(document.activeElement);
   const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[event.key];
   if (to === undefined || !rows[to]) return;
@@ -343,7 +394,7 @@ document.addEventListener("keydown", event => {
 });
 document.addEventListener("selectionchange", () => {
   const ask = document.getElementById("ask");
-  if (ask) ask.textContent = selected() ? "Ask about selection" : "Ask about this answer";
+  if (ask) ask.textContent = selected() ? "Start Sidequest from selection" : "Start a Sidequest";
 });
 render();
 </script>
